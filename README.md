@@ -24,7 +24,7 @@ Vite affiche le port dans le terminal. Le dossier `dist/` contient la compilatio
 
 Servez `dist/` sur un hébergement HTTPS, à la racine du domaine ou du sous-domaine. Gardez la règle de redirection vers `/index.html` pour ouvrir les liens directement. Vérifiez le partage QR avec l’adresse HTTPS réelle du site.
 
-Pour GitHub Pages, `bash scripts/build-pages.sh` prépare le dossier `dist-pages/`, avec les URL sous `/ProjetSiteTrust/`, les routes directement accessibles et le QR pointant vers l’accueil. La branche `gh-pages` sert les fichiers produits depuis sa racine.
+Pour GitHub Pages, `bash scripts/build-pages.sh` prépare le dossier `dist-pages/`, avec les URL sous `/JDB-digital/`, les routes directement accessibles et le QR pointant vers l’accueil. La branche `gh-pages` sert les fichiers produits depuis sa racine.
 
 La compilation applique une politique de sécurité du contenu (CSP) qui limite le chargement des scripts et des ressources et bloque les soumissions de formulaires. Si l’hébergeur permet de configurer les en-têtes HTTP, ajoutez `Content-Security-Policy: frame-ancestors 'none'` et `X-Content-Type-Options: nosniff`. Le simulateur n’a ni serveur de collecte ni stockage local. Les fichiers d’environnement locaux sont exclus de Git.
 

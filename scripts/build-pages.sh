@@ -2,8 +2,8 @@
 set -euo pipefail
 
 output="${1:-dist-pages}"
-VITE_PUBLIC_SITE_URL=https://beavogui-cyber.github.io/ProjetSiteTrust/ \
-  npm run build -- --base /ProjetSiteTrust/ --outDir "$output"
+VITE_PUBLIC_SITE_URL=https://beavogui-cyber.github.io/JDB-digital/ \
+  npm run build -- --base /JDB-digital/ --outDir "$output"
 
 for route in demo/kellar demo/minuit devis prototype; do
   mkdir -p "$output/$route"

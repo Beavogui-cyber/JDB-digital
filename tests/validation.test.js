@@ -15,8 +15,9 @@ test('requires a valid email address or phone number and trims contact fields', 
 })
 
 test('normalizes the public site URL and rejects local, reserved and credentialed URLs', () => {
-  for (const raw of ['', 'http://site.fr', 'https://localhost:3000', 'https://127.0.0.1', 'https://192.168.1.1', 'https://[::1]', 'https://example.com', 'https://site.test', 'https://user:pass@site.fr']) {
+  for (const raw of ['', 'http://site.fr', 'https://localhost:3000', 'https://127.0.0.1', 'https://192.168.1.1', 'https://127.1', 'https://10.0.0.1', 'https://[::1]', 'https://example.com', 'https://site.test', 'https://router.home.arpa', 'https://a.corp', 'https://-jdb.fr', 'https://user:pass@site.fr']) {
     assert.equal(publicSiteUrl(raw), null)
   }
+  assert.equal(publicSiteUrl('https://JDB-Digital.dev./'), 'https://jdb-digital.dev/')
   assert.equal(publicSiteUrl('https://jdb-digital.fr/carte/?offre=site#devis'), 'https://jdb-digital.fr/carte/')
 })

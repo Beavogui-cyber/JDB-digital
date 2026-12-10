@@ -60,7 +60,7 @@ function home() {
       </div>
       <div class="hero-art">
         <div class="scene" id="scene">
-          <img class="hero-image" src="/hero.webp" alt="" fetchpriority="high" onerror="this.src='/scene.svg';this.onerror=null">
+          <img class="hero-image" src="/hero.webp" alt="" fetchpriority="high">
           <div class="live-scene" aria-hidden="true"></div>
         </div>
         <div class="scene-caption">
@@ -206,11 +206,11 @@ function setupQuote() {
       showOffer()
       panel.querySelector('#next').onclick = () => { step = 1; draw() }
     } else if (step === 1) {
-      panel.innerHTML = `<h2 tabindex="-1">Vos coordonnées</h2><p>Utilisez des données fictives. Un e-mail ou un téléphone suffit.</p><form novalidate><button class="text-button" type="button" id="sample">Remplir un exemple</button>${fields.map(([id, name, type]) => `<label for="${id}">${name}${['restaurant', 'city', 'contact'].includes(id) ? ' *' : ''}</label>${type === 'textarea' ? `<textarea id="${id}" name="${id}" rows="4" maxlength="1000" aria-describedby="error-${id}"></textarea>` : `<input id="${id}" name="${id}" type="${type}" autocomplete="off" aria-describedby="error-${id}" ${['restaurant', 'city', 'contact'].includes(id) ? 'required' : ''}>`}<span class="error" id="error-${id}"></span>`).join('')}<div class="form-actions"><button type="button" class="button outline" data-prev>Retour</button><button class="button primary">Récapitulatif ${icon('arrow')}</button></div></form>`
+      panel.innerHTML = `<h2 tabindex="-1">Vos coordonnées</h2><p>Utilisez des données fictives. Un e-mail ou un téléphone suffit.</p><form novalidate autocomplete="off"><button class="text-button" type="button" id="sample">Remplir un exemple</button>${fields.map(([id, name, type]) => `<label for="${id}">${name}${['restaurant', 'city', 'contact'].includes(id) ? ' *' : ''}</label>${type === 'textarea' ? `<textarea id="${id}" name="${id}" rows="4" maxlength="1000" aria-describedby="error-${id}"></textarea>` : `<input id="${id}" name="${id}" type="${type}" autocomplete="off" aria-describedby="error-${id}" ${['restaurant', 'city', 'contact'].includes(id) ? 'required' : ''}>`}<span class="error" id="error-${id}"></span>`).join('')}<div class="form-actions"><button type="button" class="button outline" data-prev>Retour</button><button class="button primary">Récapitulatif ${icon('arrow')}</button></div></form>`
       const form = panel.querySelector('form')
       const populate = () => { for (const [id] of fields) form.elements[id].value = values[id] }
       populate()
-      form.addEventListener('input', ({ target }) => { if (target.name in values) values[target.name] = target.value })
+      form.addEventListener('input', ({ target }) => { if (Object.hasOwn(values, target.name)) values[target.name] = target.value })
       panel.querySelector('#sample').onclick = () => {
         values = { restaurant: 'Le Comptoir Démo', city: 'Ville Démo', contact: 'Camille Démo', email: 'camille@example.com', phone: '', message: 'Je souhaite présenter ma carte en ligne.' }
         populate()
@@ -316,6 +316,9 @@ function setupHome() {
   let scene
   let opened = false
   let subject = 'burger'
+  const recoverPicture = () => { picture.src = '/scene.svg' }
+  picture.addEventListener('error', recoverPicture, { once: true })
+  if (picture.complete && !picture.naturalWidth) recoverPicture()
 
   function showFallback() {
     frame.classList.remove('rendered')

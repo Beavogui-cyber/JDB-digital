@@ -11,12 +11,24 @@ export function validateContact(fields) {
   return { values, errors }
 }
 
+const dnsLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/
+const publicSuffix = /^(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})$/
+const nonPublicSuffixes = new Set([
+  'localhost', 'local', 'internal', 'test', 'invalid', 'example', 'onion', 'lan', 'home', 'alt', 'corp',
+])
+
 export function publicSiteUrl(raw) {
   try {
     const url = new URL(raw)
-    const hostname = url.hostname.toLowerCase().replace(/\.$/, '')
-    if (url.protocol !== 'https:' || url.username || url.password || !hostname.includes('.') || /^\d/.test(hostname) && /^\d[\d.]*$/.test(hostname) || !/^[a-z0-9.-]+$/.test(hostname)) return null
-    if (/(^|\.)(localhost|local|internal|test|invalid|example|onion|lan|home|dev)(\.localhost)?$/.test(hostname) && !hostname.endsWith('.dev') || /(^|\.)example\.(com|org|net)$/.test(hostname)) return null
+    if (url.protocol !== 'https:' || url.username || url.password) return null
+    const hostname = url.hostname.replace(/\.$/, '')
+    const labels = hostname.split('.')
+    const suffix = labels.at(-1)
+    if (hostname.length > 253 || labels.length < 2 || !labels.every(label => dnsLabel.test(label))) return null
+    if (!publicSuffix.test(suffix) || nonPublicSuffixes.has(suffix)) return null
+    if (/(^|\.)example\.(com|org|net)$/.test(hostname) || /(^|\.)home\.arpa$/.test(hostname)) return null
+
+    url.hostname = hostname
     url.search = ''
     url.hash = ''
     return url.href

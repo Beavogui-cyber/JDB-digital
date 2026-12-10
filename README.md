@@ -20,6 +20,14 @@ npm run preview
 
 Vite affiche le port dans le terminal. Le dossier `dist/` contient la compilation de production. Pour servir les routes après actualisation, configurez l’hébergement statique pour servir les fichiers existants normalement et rediriger les autres chemins vers `/index.html`. Le prototype demande aux moteurs de ne pas l’indexer.
 
+## Préparer la mise en ligne
+
+Servez `dist/` sur un hébergement HTTPS, à la racine du domaine ou du sous-domaine. Gardez la règle de redirection vers `/index.html` pour ouvrir les liens directement. Vérifiez le partage QR avec l’adresse HTTPS réelle du site.
+
+La compilation applique une politique de sécurité du contenu (CSP) qui limite le chargement des scripts et des ressources et bloque les soumissions de formulaires. Si l’hébergeur permet de configurer les en-têtes HTTP, ajoutez `Content-Security-Policy: frame-ancestors 'none'` et `X-Content-Type-Options: nosniff`. Le simulateur n’a ni serveur de collecte ni stockage local. Les fichiers d’environnement locaux sont exclus de Git.
+
+Pour mettre à jour le fichier autonome après une compilation, exécutez `python3 scripts/build-portable.py`. Le fichier généré embarque les médias, les polices et son propre profil CSP adapté à l’ouverture hors ligne.
+
 ## Contenu
 
 - Pour modifier un prix ou les limites d’une offre, éditez `offers` dans `src/data.js`. Les tarifs et le devis lisent la même source.

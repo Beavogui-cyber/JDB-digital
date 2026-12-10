@@ -2,6 +2,17 @@ import './styles.css'
 import { offers, restaurants } from './data.js'
 import { publicSiteUrl, validateContact } from './validation.js'
 
+const base = import.meta.env.BASE_URL
+
+function sitePath(path) {
+  return path.startsWith('/') ? base + path.slice(1) : path
+}
+
+function siteMarkup(markup) {
+  if (base === '/') return markup
+  return markup.replace(/(href|src|poster|data-motion)="(\/(?!\/)[^"]*)"/g, (_, attribute, path) => `${attribute}="${sitePath(path)}"`)
+}
+
 const app = document.querySelector('#app')
 const icons = {
   arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
@@ -251,7 +262,7 @@ function openDialog(content, invoker, className = '') {
   const dialog = document.createElement('dialog')
   dialog.className = className
   dialog.setAttribute('aria-labelledby', 'dialog-title')
-  dialog.innerHTML = `<div class="dialog-body"><button class="icon-button dialog-close" aria-label="Fermer" autofocus>${icon('close')}</button>${content}</div>`
+  dialog.innerHTML = siteMarkup(`<div class="dialog-body"><button class="icon-button dialog-close" aria-label="Fermer" autofocus>${icon('close')}</button>${content}</div>`)
   document.body.append(dialog)
   dialog.querySelector('.dialog-close').onclick = () => dialog.close()
   dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close() })
@@ -316,13 +327,13 @@ function setupHome() {
   let scene
   let opened = false
   let subject = 'burger'
-  const recoverPicture = () => { picture.src = '/scene.svg' }
+  const recoverPicture = () => { picture.src = sitePath('/scene.svg') }
   picture.addEventListener('error', recoverPicture, { once: true })
   if (picture.complete && !picture.naturalWidth) recoverPicture()
 
   function showFallback() {
     frame.classList.remove('rendered')
-    picture.src = subject === 'bissap' ? '/bissap.webp' : opened ? '/scene-open.svg' : '/scene.svg'
+    picture.src = sitePath(subject === 'bissap' ? '/bissap.webp' : opened ? '/scene-open.svg' : '/scene.svg')
     help.textContent = 'Rotation indisponible sur cet appareil.'
   }
   frame.addEventListener('webglcontextlost', () => {
@@ -399,7 +410,7 @@ function setupHome() {
   }
 }
 
-const path = location.pathname.replace(/\/$/, '') || '/'
+const path = location.pathname.replace(/\/$/, '').slice(base.length - 1) || '/'
 const demoId = path.match(/^\/demo\/(kellar|minuit)$/)?.[1]
 let content
 let title
@@ -421,7 +432,7 @@ if (path === '/') {
 }
 document.title = title + ' | JDB Digital'
 document.querySelector('meta[name=description]').content = demoId ? restaurants[demoId].caption : title + '. Prototype JDB Digital pour la restauration indépendante.'
-app.innerHTML = header() + content + footer()
+app.innerHTML = siteMarkup(header() + content + footer())
 
 const navToggle = document.querySelector('#nav-toggle')
 const mobileNav = document.querySelector('#mobile-nav')

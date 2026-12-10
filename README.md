@@ -26,9 +26,17 @@ Servez `dist/` sur un hébergement HTTPS, à la racine du domaine ou du sous-dom
 
 Pour GitHub Pages, `bash scripts/build-pages.sh` prépare le dossier `dist-pages/`, avec les URL sous `/JDB-digital/`, les routes directement accessibles et le QR pointant vers l’accueil. La branche `gh-pages` sert les fichiers produits depuis sa racine.
 
-La compilation applique une politique de sécurité du contenu (CSP) qui limite le chargement des scripts et des ressources et bloque les soumissions de formulaires. Si l’hébergeur permet de configurer les en-têtes HTTP, ajoutez `Content-Security-Policy: frame-ancestors 'none'` et `X-Content-Type-Options: nosniff`. Le simulateur n’a ni serveur de collecte ni stockage local. Les fichiers d’environnement locaux sont exclus de Git.
+La compilation applique une politique de sécurité du contenu (CSP) qui limite le chargement des scripts et des ressources et bloque les soumissions de formulaires. Si l’hébergeur permet de configurer les en-têtes HTTP, ajoutez `Content-Security-Policy: frame-ancestors 'none'` et `X-Content-Type-Options: nosniff`. Les modes de démonstration n’utilisent ni serveur de collecte ni stockage local. Les fichiers d’environnement locaux sont exclus de Git.
 
 Pour mettre à jour le fichier autonome après une compilation, exécutez `python3 scripts/build-portable.py`. Le fichier généré embarque les médias, les polices et son propre profil CSP adapté à l’ouverture hors ligne.
+
+## Activer la réception des demandes
+
+Dans Formspree, créez un formulaire « Devis JDB Digital » et un formulaire « Commandes », puis configurez et vérifiez l’adresse de notification qui doit recevoir les demandes. Copiez leurs URL publiques `https://formspree.io/f/…` dans les variables `VITE_QUOTE_FORM_URL` et `VITE_ORDER_FORM_URL` de `.env.local`. Ces URL sont des identifiants publics. Les mots de passe et les clés privées restent dans le compte du prestataire.
+
+Pour activer les commandes, ajoutez dans `src/data.js` un véritable restaurant avec l’accord de son gérant, une carte et des prix validés, ses horaires et `demo: false`. Ajoutez les images correspondantes au répertoire `public/`. Les clients demandent un retrait sur place. L’établissement confirme la disponibilité, le montant et l’heure de retrait. Le site ne collecte aucun paiement.
+
+Recompilez avec `bash scripts/build-pages.sh` puis, après le déploiement, envoyez une demande de test sans coordonnées réelles dans chaque parcours et vérifiez la réception dans la boîte configurée. Les adresses de formulaire absentes laissent le devis et les restaurants fictifs en démonstration. Générez le fichier HTML autonome depuis une compilation sans URL de formulaire.
 
 ## Contenu
 

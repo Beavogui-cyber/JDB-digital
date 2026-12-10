@@ -1,6 +1,12 @@
 import './styles.css'
 import { offers, restaurants } from './data.js'
 import { publicSiteUrl, validateContact } from './validation.js'
+import { formEndpoint, sendSubmission, submissionMessage } from './submissions.js'
+import { setupOrder } from './orders.js'
+
+const online = location.protocol === 'https:' || location.protocol === 'http:'
+const quoteEndpoint = online && formEndpoint(import.meta.env.VITE_QUOTE_FORM_URL)
+const orderEndpoint = online && formEndpoint(import.meta.env.VITE_ORDER_FORM_URL)
 
 const base = import.meta.env.BASE_URL
 
@@ -126,7 +132,7 @@ function home() {
     <section id="demos" class="section demos-section"><div class="shell">
       ${label('DÉMONSTRATIONS')}
       <h2>Deux cartes à tester<span>.</span></h2>
-      <div class="demo-grid">${Object.entries(restaurants).map(([id, restaurant]) => `<article class="demo-card ${id}"><div class="demo-image"><img src="/${id}.webp" alt="" loading="lazy"><span>RESTAURANT FICTIF</span></div><div class="demo-copy"><div><p>${restaurant.kind}</p><h3>${restaurant.name}</h3><span class="demo-detail">Carte interactive · ${restaurant.dishes.length} articles</span></div>${button('Voir la carte', '/demo/' + id, 'outline', 'diagonal')}</div></article>`).join('')}</div>
+      <div class="demo-grid">${Object.entries(restaurants).map(([id, restaurant]) => `<article class="demo-card ${id}"><div class="demo-image"><img src="/${id}.webp" alt="" loading="lazy"><span>${restaurant.demo === false ? "CARTE DU RESTAURANT" : "RESTAURANT FICTIF"}</span></div><div class="demo-copy"><div><p>${restaurant.kind}</p><h3>${restaurant.name}</h3><span class="demo-detail">Carte interactive · ${restaurant.dishes.length} articles</span></div>${button('Voir la carte', '/demo/' + id, 'outline', 'diagonal')}</div></article>`).join('')}</div>
     </div></section>
     <section id="tarifs" class="shell section">
       ${label('TARIFS DE LANCEMENT')}
@@ -155,14 +161,17 @@ function dishPhoto(id, index) {
 
 function renderMenu(id) {
   const restaurant = restaurants[id]
+  const demo = restaurant.demo !== false
+  const canOrder = demo || Boolean(orderEndpoint)
   const categories = ['Tous', ...new Set(restaurant.dishes.map(dish => dish[1]))]
   return `<main id="main" class="menu-page ${id}"><div class="shell internal">
     <a class="back" href="/#demos">← Toutes les démos</a>
-    <div class="restaurant-head"><div>${label('RESTAURANT FICTIF')}<h1>${restaurant.name}<span>.</span></h1><p>${restaurant.caption}</p></div><img src="/${id}.webp" alt=""></div>
+    <div class="restaurant-head"><div>${label(demo ? 'RESTAURANT FICTIF' : restaurant.kind)}<h1>${restaurant.name}<span>.</span></h1><p>${restaurant.caption}</p></div><img src="/${id}.webp" alt=""></div>
     <nav class="filters" aria-label="Catégories de la carte">${categories.map((category, index) => `<button aria-pressed="${index === 0}" data-category="${category}">${category}</button>`).join('')}</nav>
     <div class="dish-grid">${restaurant.dishes.map(([name, category, price, description], index) => `<button class="dish" data-dish="${index}" data-group="${category}"><div class="dish-photo"><img src="${dishPhoto(id, index)}" alt="" loading="lazy" decoding="async"></div><span class="dish-info"><small>${category}</small><strong>${name}</strong><span class="dish-description">${description}</span><span class="dish-bottom"><b>${price} €</b>${icon('diagonal', 18)}</span></span></button>`).join('')}</div>
-    <div class="restaurant-info"><p>${restaurant.hours}</p><button class="button outline" id="simulate-call">Simuler un contact</button><p id="call-status" role="status"></p></div>
-    ${button('Préparer un devis pour un mini-site', '/devis?offre=site')}
+    <div class="restaurant-info"><p>${restaurant.hours}</p>${demo ? '<button class="button outline" id="simulate-call">Simuler un contact</button><p id="call-status" role="status"></p>' : ''}</div>
+    ${canOrder ? '<section id="order" class="quote-card" aria-label="Demande de commande"></section>' : ''}
+    ${demo ? button('Préparer un devis pour un mini-site', '/devis?offre=site') : ''}
   </div></main>`
 }
 
@@ -178,10 +187,10 @@ const fields = [
 function quote() {
   return `<main id="main" class="shell internal narrow">
     <a class="back" href="/#tarifs">← Retour aux tarifs</a>
-    ${label('PROTOTYPE · AUCUN ENVOI RÉEL')}
+    ${label(quoteEndpoint ? 'DEMANDE DE DEVIS' : 'DÉMONSTRATION · AUCUN ENVOI RÉEL')}
     <h1>Préparer un devis<span>.</span></h1>
-    <p>Choisissez une offre et testez le parcours avec des données fictives.</p>
-    <section class="quote-card" aria-label="Simulateur de devis">
+    <p>${quoteEndpoint ? "Choisissez une prestation et laissez un moyen de vous recontacter." : "Choisissez une offre et testez le parcours avec des données fictives."}</p>
+    <section class="quote-card" aria-label="${quoteEndpoint ? "Demande de devis" : "Simulateur de devis"}">
       <ol class="steps"><li>Offre</li><li>Coordonnées</li><li>Récapitulatif</li></ol>
       <div id="quote-step"></div>
     </section>
@@ -217,12 +226,13 @@ function setupQuote() {
       showOffer()
       panel.querySelector('#next').onclick = () => { step = 1; draw() }
     } else if (step === 1) {
-      panel.innerHTML = `<h2 tabindex="-1">Vos coordonnées</h2><p>Utilisez des données fictives. Un e-mail ou un téléphone suffit.</p><form novalidate autocomplete="off"><button class="text-button" type="button" id="sample">Remplir un exemple</button>${fields.map(([id, name, type]) => `<label for="${id}">${name}${['restaurant', 'city', 'contact'].includes(id) ? ' *' : ''}</label>${type === 'textarea' ? `<textarea id="${id}" name="${id}" rows="4" maxlength="1000" aria-describedby="error-${id}"></textarea>` : `<input id="${id}" name="${id}" type="${type}" autocomplete="off" aria-describedby="error-${id}" ${['restaurant', 'city', 'contact'].includes(id) ? 'required' : ''}>`}<span class="error" id="error-${id}"></span>`).join('')}<div class="form-actions"><button type="button" class="button outline" data-prev>Retour</button><button class="button primary">Récapitulatif ${icon('arrow')}</button></div></form>`
+      panel.innerHTML = `<h2 tabindex="-1">Vos coordonnées</h2><p>${quoteEndpoint ? 'Un e-mail ou un téléphone suffit.' : 'Utilisez des données fictives. Un e-mail ou un téléphone suffit.'}</p><form novalidate autocomplete="off">${quoteEndpoint ? '' : '<button class="text-button" type="button" id="sample">Remplir un exemple</button>'}${fields.map(([id, name, type]) => `<label for="${id}">${name}${['restaurant', 'city', 'contact'].includes(id) ? ' *' : ''}</label>${type === 'textarea' ? `<textarea id="${id}" name="${id}" rows="4" maxlength="1000" aria-describedby="error-${id}"></textarea>` : `<input id="${id}" name="${id}" type="${type}" autocomplete="off" aria-describedby="error-${id}" ${['restaurant', 'city', 'contact'].includes(id) ? 'required' : ''}>`}<span class="error" id="error-${id}"></span>`).join('')}<div class="form-actions"><button type="button" class="button outline" data-prev>Retour</button><button class="button primary">Récapitulatif ${icon('arrow')}</button></div></form>`
       const form = panel.querySelector('form')
       const populate = () => { for (const [id] of fields) form.elements[id].value = values[id] }
       populate()
       form.addEventListener('input', ({ target }) => { if (Object.hasOwn(values, target.name)) values[target.name] = target.value })
-      panel.querySelector('#sample').onclick = () => {
+      const sample = panel.querySelector('#sample')
+      if (sample) sample.onclick = () => {
         values = { restaurant: 'Le Comptoir Démo', city: 'Ville Démo', contact: 'Camille Démo', email: 'camille@example.com', phone: '', message: 'Je souhaite présenter ma carte en ligne.' }
         populate()
       }
@@ -239,10 +249,33 @@ function setupQuote() {
         else { step = 2; draw() }
       })
     } else {
-      panel.innerHTML = `<h2 tabindex="-1">${done ? 'Simulation terminée' : 'Votre récapitulatif'}</h2><p role="status">${done ? 'Simulation terminée. Rien n’a été envoyé.' : 'Vérifiez les informations de cette demande fictive.'}</p><dl class="summary"><dt>Offre</dt><dd>${offer?.name ?? 'À préciser'}</dd><dt>Prix indicatif</dt><dd>${offer ? offer.price + ' €' : 'À définir'}</dd>${fields.map(([id, name]) => `<dt>${name}</dt><dd data-value="${id}"></dd>`).join('')}</dl><div class="form-actions">${done ? '' : '<button class="button outline" data-prev>Modifier</button><button class="button primary" id="finish">Simuler ma demande</button>'}<button class="text-button" id="reset">Réinitialiser</button></div>`
-      for (const [id] of fields) panel.querySelector('[data-value="' + id + '"]').textContent = values[id] || '—'
-      const finish = panel.querySelector('#finish')
-      if (finish) finish.onclick = () => { done = true; draw() }
+      if (done) {
+        panel.innerHTML = `<h2 tabindex="-1">${quoteEndpoint ? 'Demande reçue' : 'Simulation terminée'}</h2><p role="status">${quoteEndpoint ? 'JDB Digital pourra vous recontacter avec les coordonnées fournies.' : 'Simulation terminée. Rien n’a été envoyé.'}</p><button class="button outline" id="reset">Nouvelle demande</button>`
+      } else {
+        panel.innerHTML = `<h2 tabindex="-1">Votre récapitulatif</h2><p>${quoteEndpoint ? 'Vérifiez votre demande avant de l’envoyer.' : 'Vérifiez les informations de cette demande fictive.'}</p><dl class="summary"><dt>Offre</dt><dd>${offer?.name ?? 'À préciser'}</dd><dt>Prix indicatif</dt><dd>${offer ? offer.price + ' €' : 'À définir'}</dd>${fields.map(([id, name]) => `<dt>${name}</dt><dd data-value="${id}"></dd>`).join('')}</dl>${quoteEndpoint ? '<p>Vos coordonnées sont transmises à JDB Digital via Formspree pour répondre à votre demande.</p>' : ''}<div class="form-actions"><button class="button outline" data-prev>Modifier</button><button class="button primary" id="finish">${quoteEndpoint ? 'Envoyer ma demande' : 'Simuler ma demande'}</button><button class="text-button" id="reset">Réinitialiser</button></div><p role="status" id="quote-status"></p>`
+        for (const [id] of fields) panel.querySelector('[data-value="' + id + '"]').textContent = values[id] || '—'
+        const finish = panel.querySelector('#finish')
+        function complete() {
+          done = true
+          for (const [id] of fields) values[id] = ''
+          draw()
+        }
+        finish.onclick = quoteEndpoint
+          ? submissionMessage(panel.querySelectorAll('button'), panel.querySelector('#quote-status'), async () => {
+            await sendSubmission(quoteEndpoint, {
+              _subject: 'JDB Digital — Demande de devis',
+              prestation: offer?.name ?? 'À préciser',
+              activite: values.restaurant,
+              ville: values.city,
+              nom: values.contact,
+              email: values.email,
+              telephone: values.phone,
+              message: values.message,
+            })
+            complete()
+          })
+          : complete
+      }
       panel.querySelector('#reset').onclick = () => {
         values = Object.fromEntries(fields.map(([id]) => [id, '']))
         selected = ''
@@ -411,7 +444,8 @@ function setupHome() {
 }
 
 const path = location.pathname.replace(/\/$/, '').slice(base.length - 1) || '/'
-const demoId = path.match(/^\/demo\/(kellar|minuit)$/)?.[1]
+const menuId = path.match(/^\/demo\/([a-z0-9-]+)$/)?.[1]
+const demoId = Object.hasOwn(restaurants, menuId) ? menuId : undefined
 let content
 let title
 if (path === '/') {
@@ -419,13 +453,13 @@ if (path === '/') {
   title = 'Le studio des restaurants indépendants'
 } else if (demoId) {
   content = renderMenu(demoId)
-  title = restaurants[demoId].name + ' · Carte fictive'
+  title = restaurants[demoId].name + (restaurants[demoId].demo === false ? ' · Carte' : ' · Carte fictive')
 } else if (path === '/devis') {
   content = quote()
   title = 'Préparer un devis'
 } else if (path === '/prototype') {
   title = 'À propos du prototype'
-  content = `<main id="main" class="shell internal narrow">${label('DÉMONSTRATION')}<h1>Un prototype<span>.</span></h1><p>JDB Digital est présenté ici sous la forme d’un prototype. Les restaurants, les cartes, les prix et les horaires de démonstration sont fictifs.</p><p>Les données saisies dans le simulateur restent en mémoire le temps de la visite. La demande ne déclenche aucun envoi. Les boutons de contact des restaurants simulent une interaction.</p>${button('Retour à l’accueil', '/')}</main>`
+  content = `<main id="main" class="shell internal narrow">${label('DÉMONSTRATION')}<h1>Un prototype<span>.</span></h1><p>JDB Digital est présenté ici sous la forme d’un prototype. Les restaurants, les cartes, les prix et les horaires de démonstration sont fictifs.</p><p>Les simulations ne transmettent aucune donnée. Un formulaire d’envoi réel indique son destinataire et le rôle de Formspree avant la confirmation. Les restaurants fictifs servent uniquement à essayer la carte et le panier.</p>${button('Retour à l’accueil', '/')}</main>`
 } else {
   title = 'Page introuvable'
   content = `<main id="main" class="shell internal narrow">${label('ERREUR 404')}<h1>Page introuvable<span>.</span></h1>${button('Retour à l’accueil', '/')}</main>`
@@ -487,6 +521,10 @@ function setupFilms() {
 if (path === '/') { setupHome(); setupFilms() }
 if (path === '/devis') setupQuote()
 if (demoId) {
+  const restaurant = restaurants[demoId]
+  const demo = restaurant.demo !== false
+  const order = document.querySelector('#order')
+  const addToOrder = order && setupOrder(order, restaurant, demo ? null : orderEndpoint)
   document.querySelectorAll('[data-category]').forEach(filter => filter.onclick = () => {
     const category = filter.dataset.category
     document.querySelectorAll('[data-category]').forEach(item => item.setAttribute('aria-pressed', item === filter))
@@ -494,8 +532,15 @@ if (demoId) {
   })
   document.querySelectorAll('[data-dish]').forEach(button => button.onclick = () => {
     const [name, category, price, description] = restaurants[demoId].dishes[Number(button.dataset.dish)]
-    openDialog(`<img class="dish-dialog-photo" src="${dishPhoto(demoId, Number(button.dataset.dish))}" alt=""><p class="eyebrow">${category}</p><h2 id="dialog-title">${name}</h2><p>${description}</p><strong>${price} €</strong>`, button)
+    openDialog(`<img class="dish-dialog-photo" src="${dishPhoto(demoId, Number(button.dataset.dish))}" alt=""><p class="eyebrow">${category}</p><h2 id="dialog-title">${name}</h2><p>${description}</p><strong>${price} €</strong>${addToOrder ? '<div class="form-actions"><button class="button primary" data-add-order>Ajouter au panier</button></div>' : ''}`, button)
+    const add = document.querySelector('dialog [data-add-order]')
+    if (add) add.onclick = () => {
+      const dialog = add.closest('dialog')
+      dialog.addEventListener('close', () => addToOrder(Number(button.dataset.dish)), { once: true })
+      dialog.close()
+    }
   })
-  document.querySelector('#simulate-call').onclick = () => { document.querySelector('#call-status').textContent = 'Démonstration, aucun appel effectué.' }
+  const simulateCall = document.querySelector('#simulate-call')
+  if (simulateCall) simulateCall.onclick = () => { document.querySelector('#call-status').textContent = 'Démonstration, aucun appel effectué.' }
 }
 if (location.hash) requestAnimationFrame(() => document.getElementById(location.hash.slice(1))?.scrollIntoView())

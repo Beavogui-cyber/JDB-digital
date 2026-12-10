@@ -1,3 +1,8 @@
+export function validPhone(value) {
+  const digits = value.replace(/\D/g, '').length
+  return /^\+?[\d\s().-]+$/.test(value) && digits >= 7 && digits <= 15
+}
+
 export function validateContact(fields) {
   const values = Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, value.trim()]))
   const errors = {}
@@ -5,7 +10,7 @@ export function validateContact(fields) {
     if (!values[key]) errors[key] = message
   }
   if (values.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email)) errors.email = 'Saisissez une adresse e-mail valide.'
-  if (values.phone && (!/^\+?[\d\s().-]+$/.test(values.phone) || values.phone.replace(/\D/g, '').length < 7 || values.phone.replace(/\D/g, '').length > 15)) errors.phone = 'Saisissez un numéro de téléphone valide.'
+  if (values.phone && !validPhone(values.phone)) errors.phone = 'Saisissez un numéro de téléphone valide.'
   if (!values.email && !values.phone) errors.email = 'Indiquez un e-mail ou un téléphone.'
   if (values.message.length > 1000) errors.message = 'Limitez le message à 1 000 caractères.'
   return { values, errors }

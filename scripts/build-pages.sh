@@ -5,7 +5,8 @@ output="${1:-dist-pages}"
 VITE_PUBLIC_SITE_URL=https://beavogui-cyber.github.io/JDB-digital/ \
   npm run build -- --base /JDB-digital/ --outDir "$output"
 
-for route in demo/kellar demo/minuit devis prototype; do
+menus=$(node --input-type=module -e 'import { restaurants } from "./src/data.js"; console.log(Object.keys(restaurants).map(id => "demo/" + id).join(" "))')
+for route in $menus devis prototype; do
   mkdir -p "$output/$route"
   cp "$output/index.html" "$output/$route/index.html"
 done

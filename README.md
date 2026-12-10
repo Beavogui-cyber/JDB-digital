@@ -32,11 +32,11 @@ Pour mettre à jour le fichier autonome après une compilation, exécutez `pytho
 
 ## Activer la réception des demandes
 
-Dans Formspree, créez un formulaire « Devis JDB Digital » et un formulaire « Commandes », puis configurez et vérifiez l’adresse de notification qui doit recevoir les demandes. Copiez leurs URL publiques `https://formspree.io/f/…` dans les variables `VITE_QUOTE_FORM_URL` et `VITE_ORDER_FORM_URL` de `.env.local`. Ces URL sont des identifiants publics. Les mots de passe et les clés privées restent dans le compte du prestataire.
+Dans Formspree, créez un formulaire « JDB Digital » et configurez l’adresse qui doit recevoir les notifications. Copiez l’URL publique `https://formspree.io/f/…` dans `VITE_QUOTE_FORM_URL` dans `.env.local`. Le courrier de notification est géré dans le compte Formspree. L’adresse de réception et les identifiants du compte ne sont pas inclus dans le site.
 
-Pour activer les commandes, ajoutez dans `src/data.js` un véritable restaurant avec l’accord de son gérant, une carte et des prix validés, ses horaires et `demo: false`. Ajoutez les images correspondantes au répertoire `public/`. Les clients demandent un retrait sur place. L’établissement confirme la disponibilité, le montant et l’heure de retrait. Le site ne collecte aucun paiement.
+Le formulaire indique « Restauration » ou « Entreprise hors restauration » dans chaque notification. Le tableau de bord privé Formspree regroupe les demandes. Les cartes des restaurants de démonstration restent fictives.
 
-Recompilez avec `bash scripts/build-pages.sh` puis, après le déploiement, envoyez une demande de test sans coordonnées réelles dans chaque parcours et vérifiez la réception dans la boîte configurée. Les adresses de formulaire absentes laissent le devis et les restaurants fictifs en démonstration. Générez le fichier HTML autonome depuis une compilation sans URL de formulaire.
+Après le déploiement, envoyez une demande de test et vérifiez sa réception. Sans URL de formulaire, le devis reste en démonstration. Générez le fichier HTML autonome depuis une compilation sans URL de formulaire.
 
 ## Contenu
 

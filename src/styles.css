@@ -301,8 +301,4 @@ dialog p{margin:9px 0}
 }
 @media print{.share-dialog .qr-display img{width:40mm;height:40mm}}
 
-#order{margin-block:24px;scroll-margin-block:90px}
-.order-lines{list-style:none;padding:0}
-.order-lines li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin-block:8px}
-.order-total{font-weight:750}
-.order-status:empty{display:none}
+.quote-types{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}

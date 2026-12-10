@@ -14,7 +14,7 @@ const contentSecurityPolicy = [
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
-  const usesForms = [env.VITE_QUOTE_FORM_URL, env.VITE_ORDER_FORM_URL].some(formEndpoint)
+  const usesForms = formEndpoint(env.VITE_QUOTE_FORM_URL)
   const policy = usesForms ? contentSecurityPolicy + '; connect-src https://formspree.io' : contentSecurityPolicy
   return {
     plugins: [{

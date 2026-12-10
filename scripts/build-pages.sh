@@ -2,6 +2,7 @@
 set -euo pipefail
 
 output="${1:-dist-pages}"
+VITE_QUOTE_FORM_URL="${VITE_QUOTE_FORM_URL:-https://formspree.io/f/xpprqyna}" \
 VITE_PUBLIC_SITE_URL=https://beavogui-cyber.github.io/JDB-digital/ \
   npm run build -- --base /JDB-digital/ --outDir "$output"
 

@@ -52,3 +52,7 @@ Le parcours `/devis?projet=libre` accueille aussi les demandes des commerçants,
 Copiez `.env.example` dans `.env.local` et définissez `VITE_PUBLIC_SITE_URL` avec l’adresse HTTPS publique de l’accueil, sous-dossier compris si nécessaire. Relancez Vite ou reconstruisez le site après modification. Sans adresse publique valide, les actions de partage et de téléchargement sont désactivées.
 
 Après un déploiement autorisé, vérifiez le scan à l’écran et sur papier avec un téléphone en données mobiles. Si le domaine change, réimprimez les QR déjà distribués lorsque l’ancienne adresse ne redirige plus.
+
+## Base MySQL
+
+Voir [la configuration MySQL et l’import des demandes Formspree](database/README.md).
